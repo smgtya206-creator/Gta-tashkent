@@ -1,0 +1,6 @@
+qurish/
+Payload/
+*.ipa
+*.xcarchive
+xcuserdata/
+.DS_Store

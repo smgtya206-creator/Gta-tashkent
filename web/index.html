@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<title>Toshkent ochiq shahar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="css/uslub.css">
+<link rel="stylesheet" href="css/ios.css">
+</head><body>
+<div id="app">
+<canvas id="gl" aria-label="Toshkent shahri"></canvas>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="teri" cx=".5" cy=".5" r=".5"><stop offset=".74" stop-color="#0b0b0c"/><stop offset=".80" stop-color="#2b2c2f"/><stop offset=".875" stop-color="#4a4c50"/><stop offset=".93" stop-color="#26272a"/><stop offset="1" stop-color="#070708"/></radialGradient><linearGradient id="met" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6e8"/><stop offset=".45" stop-color="#8f9599"/><stop offset="1" stop-color="#4c5155"/></linearGradient><radialGradient id="mar" cx=".42" cy=".30" r=".85"><stop offset="0" stop-color="#4b4d52"/><stop offset=".55" stop-color="#232427"/><stop offset="1" stop-color="#0c0c0e"/></radialGradient></defs></svg>
+<div id="hud" hidden>
+ <div id="pul">0 so‘m</div>
+ <div id="info"><span id="joyi"></span><div id="chiroq" aria-label="Militsiya e’tibori"><i></i><i></i><i></i><i></i><i></i></div><div id="jon" aria-label="Sog‘liq va himoya"><b></b><i></i></div></div>
+ <canvas id="map" width="248" height="248"></canvas>
+ <div id="vazifa" aria-live="polite"></div><div id="xabar" aria-live="polite"></div>
+ <div id="tez"><svg id="soat" viewBox="0 0 140 122" aria-hidden="true"><circle class="yoy" cx="70" cy="62" r="58"/><g id="bol"></g><g id="yoq"><path class="t" d="M22 101A62 62 0 0 0 60 122"/><path class="v" d="M22 101A62 62 0 0 0 60 122" pathLength="100"/><path class="b" d="M8 104h6v8H8zM14 107h2v3.500a1.200 1.200 0 0 0 2.400 0V105.500l-1.800-1.800"/></g><path id="mil" d="M70 72L67.600 30L70 18L72.400 30Z"/><circle cx="70" cy="62" r="9" class="ok"/><g id="qch" transform="translate(4 12) scale(.84)"><circle cx="100" cy="76" r="6.500"/><path d="M100 72.500v4M100 78.800v.2"/></g><text id="uzt" x="70" y="65.800">1</text><text id="kmh" x="70" y="100">0</text><text class="bir" x="70" y="111">km/soat</text></svg><small id="mnom"></small><div id="hol"><b></b></div></div>
+ <div id="nish" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+ <div id="joy"><b></b></div>
+ <div id="rul" hidden role="slider" aria-label="Rul, o‘rtasi signal" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><svg viewBox="0 0 200 200">
+  <path fill="url(#mar)" stroke="#0008" d="M30 92Q64 86 74 74Q100 58 126 74Q136 86 170 92L170 112Q142 116 130 128Q118 140 114 172L86 172Q82 140 70 128Q58 116 30 112Z"/><path fill="none" stroke="url(#met)" stroke-width="3" d="M34 98Q66 94 76 84M166 98Q134 94 124 84M92 168Q90 146 84 134M108 168Q110 146 116 134"/>
+  <path fill="url(#teri)" fill-rule="evenodd" d="M100 2A98 98 0 1 0 100 198A98 98 0 1 0 100 2ZM100 27A73 73 0 1 1 100 173A73 73 0 1 1 100 27Z"/><path fill="none" stroke="#0009" stroke-width="1.500" d="M44 20l9 14M156 20l-9 14M44 180l9-14M156 180l-9-14"/><circle cx="100" cy="100" r="76" fill="none" stroke="#b9bdc0" stroke-opacity=".45" stroke-width="1" stroke-dasharray="4 3"/><path fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="4" d="M36 44A85 85 0 0 1 164 44"/><rect x="95" y="3" width="10" height="23" rx="2" fill="#b8232c"/>
+  <g id="gudok"><circle cx="100" cy="102" r="30" fill="url(#mar)" stroke="url(#met)" stroke-width="2.500"/><path fill="none" stroke="#dfe3e6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M88 97v10h6l9 7V90l-9 7zM109 95q5 7 0 14M115 90q8 12 0 24"/></g></svg></div>
+ <button class="pedal" id="gaz" hidden aria-label="Gaz pedali"><svg viewBox="0 0 64 128" preserveAspectRatio="none"><rect x="2" y="2" width="60" height="124" rx="10" fill="url(#met)"/><rect x="2" y="2" width="60" height="124" rx="10" fill="none" stroke="#fff8" stroke-width="1.500"/><g fill="#17181a"><rect x="11" y="14" width="42" height="10" rx="5"/><rect x="11" y="32" width="42" height="10" rx="5"/><rect x="11" y="50" width="42" height="10" rx="5"/><rect x="11" y="68" width="42" height="10" rx="5"/><rect x="11" y="86" width="42" height="10" rx="5"/></g><text x="32" y="116">GAZ</text></svg></button>
+ <button class="pedal" id="tor" hidden aria-label="Tormoz pedali va orqaga"><svg viewBox="0 0 84 78" preserveAspectRatio="none"><rect x="2" y="2" width="80" height="74" rx="10" fill="url(#met)"/><rect x="2" y="2" width="80" height="74" rx="10" fill="none" stroke="#fff8" stroke-width="1.500"/><g fill="#17181a"><rect x="12" y="11" width="60" height="10" rx="5"/><rect x="12" y="27" width="60" height="10" rx="5"/><rect x="12" y="43" width="60" height="10" rx="5"/></g><text x="42" y="69">TORMOZ</text></svg></button>
+ <button id="qol" hidden aria-label="Qo‘l tormozi: bosib turing yoki bir bosib qo‘ying" aria-pressed="false"><svg viewBox="0 0 90 120"><path fill="#121315" stroke="#fff3" d="M8 112Q8 96 22 95H70Q84 96 84 112Z"/><path fill="#1f2023" d="M26 96Q36 84 60 90L64 100H26Z"/><g id="dasta"><path fill="url(#met)" d="M40 98L36 70L48 68L54 97Z"/><path fill="url(#mar)" stroke="#0009" d="M33 72L25 18Q25 8 34 6Q43 5 46 14L52 69Q43 77 33 72Z"/><path stroke="#b9bdc0" stroke-opacity=".5" stroke-dasharray="3 3" fill="none" d="M37 14L45 68"/><rect id="tugm" x="28" y="0" width="11" height="9" rx="3" fill="#c9ced1" transform="rotate(-7 33 4)"/></g></svg></button>
+ <div id="asb" hidden><svg viewBox="0 0 260 116" aria-hidden="true"><defs><clipPath id="dkes"><circle cx="130" cy="58" r="49"/></clipPath><linearGradient id="osm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c5f9e"/><stop offset="1" stop-color="#6fb1dd"/></linearGradient><linearGradient id="yrg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5f34"/><stop offset="1" stop-color="#4a3118"/></linearGradient></defs>
+  <rect x="2" y="20" width="256" height="76" rx="14" fill="#0b0d0fd9" stroke="#fff3"/><circle cx="130" cy="58" r="55" fill="#0b0d0f" stroke="#5a5f64" stroke-width="3"/><g clip-path="url(#dkes)"><g id="ufq"><rect x="0" y="-160" width="260" height="218" fill="url(#osm)"/><rect x="0" y="58" width="260" height="218" fill="url(#yrg)"/><path stroke="#fff" stroke-width="1.600" d="M60 58H200"/><path stroke="#fffb" stroke-width="1" d="M112 40H148M118 49H142M112 22H148M118 31H142M112 76H148M118 67H142M112 94H148M118 85H142"/></g></g><path fill="none" stroke="#ffb52e" stroke-width="3.200" stroke-linecap="round" d="M88 58h20l6 6M172 58h-20l-6 6M130 58h.1"/><path fill="#ffb52e" d="M130 8l5 8h-10z"/>
+  <text x="38" y="62" id="ats">0</text><text class="q" x="38" y="78">km/soat</text><text class="q" x="38" y="38">TEZLIK</text><text x="222" y="62" id="atb">0</text><text class="q" x="222" y="78" id="atv">metr</text><text class="q" x="222" y="38">BALANDLIK</text></svg></div>
+ <div id="tort" hidden role="slider" aria-label="Gaz yoki ko‘tarish richagi" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><i></i><small id="tty"></small><b></b><small id="ttp"></small></div>
+ <button class="ctl" id="yug" aria-label="Yugurish"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2"/><path d="M6 10l5-3 3 3 4 1M12 9l-2 5 4 3v5M10 14l-2 4H4"/></svg></button>
+ <button class="ctl" id="min" aria-label="Mashina, vertolyot yoki samolyotga minish va tushish"><svg class="b" viewBox="0 0 24 24"><path d="M12 2.500c1 0 1.500 1.500 1.500 3.500v3.500l7.500 4.500v2l-7.500-2.300v4l2 1.600v1.400L12 20l-3.500.7v-1.400l2-1.600v-4L3 16v-2l7.500-4.500V6c0-2 .5-3.500 1.500-3.500z"/></svg><svg class="a" viewBox="0 0 24 24"><path d="M3 16v-4l3-1 2-5h8l2 5 3 1v4zM6 11h12"/><circle cx="7.500" cy="17" r="2"/><circle cx="16.500" cy="17" r="2"/></svg></button>
+ <button class="ctl" id="sig" aria-label="Signal"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l6 5V5L8 10zM18 9q2 3 0 6"/></svg></button>
+ <button class="ctl" id="otish" aria-label="Urish yoki otish"><svg class="m" viewBox="0 0 24 24"><path d="M7 11V7.500a1.500 1.500 0 0 1 3 0V6.500a1.500 1.500 0 0 1 3 0V7a1.500 1.500 0 0 1 3 0v1a1.500 1.500 0 0 1 3 0V13c0 4-2.500 6.500-6 6.500-3.200 0-5-1.500-6.300-4L4.600 13c-.8-1.700 1.300-2.800 2.400-2z"/></svg><svg class="q" viewBox="0 0 24 24"><path d="M3 8h15l3 1.500V12h-8l-1 2.500H8.500L7 19H3.500L5 12H3zM9 12v2.500"/></svg><svg class="y" viewBox="0 0 24 24"><path d="M3 10a9 7 0 0 1 18 0c-1.500-1.200-3.500-1.200-4.500 0-1-1.200-3.500-1.200-4.500 0-1-1.200-3.500-1.200-4.500 0-1-1.200-3-1.200-4.500 0zM3 10l6 7M21 10l-6 7M12 10v7M9 17h6v4.500H9z"/></svg></button>
+ <button class="ctl" id="nishb" aria-label="Nishonga olish"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
+ <button class="ctl" id="chokb" aria-label="Cho‘kkalash"><svg viewBox="0 0 24 24"><circle cx="14" cy="6" r="2"/><path d="M13 9l-4 3 5 2v5M9 12l-3 2v5M14 14l5 1"/></svg></button>
+ <button class="ctl" id="rakb" hidden aria-label="Raketa yoki issiqlik tuzog‘i"><svg class="r" viewBox="0 0 24 24"><path d="M20 4c-5 .3-8.500 2.300-11 6L5.500 10.500 3 14l3.500.5L9.500 17.500l.5 3.500 3.500-2.500.500-3.500C17.700 12.500 19.700 9 20 4zM7 17l-3 3"/><circle cx="14.500" cy="9.500" r="1.500"/></svg><svg class="t" viewBox="0 0 24 24"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.500 5.500l3.500 3.500M15 15l3.500 3.500M18.500 5.500L15 9M9 15l-3.500 3.500"/></svg></button>
+ <div id="unish" hidden><i></i><i></i><i></i><i></i><b></b></div><div id="uqulf" hidden></div>
+ <button id="qurb" aria-label="Qurolni almashtirish"><span>Musht</span><small></small></button>
+ <button class="ctl" id="far" aria-label="Chiroqlar"><svg viewBox="0 0 24 24"><path d="M10 5h2.500a7 7 0 0 1 0 14H10q-2-7 0-14zM3 7l4 1M3 12h4M3 17l4-1"/></svg></button>
+ <button class="ctl" id="garj" aria-label="Garaj"><svg viewBox="0 0 24 24"><path d="M3 20V9l9-5 9 5v11M7 20v-8h10v8M7 15h10"/></svg></button>
+ <button class="ctl" id="men" aria-label="Menyu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+ <button class="ctl" id="rad" aria-label="Musiqa ro‘yxati (Spotify)"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg></button>
+ <button class="ctl" id="kam" aria-label="Kamerani almashtirish"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg></button>
+ <button class="ctl" id="tax" aria-label="Taksi ishi"><svg viewBox="0 0 24 24"><path d="M4 9h16v8H4zM8 9V6h8v3M8 13h.1M12 13h.1M16 13h.1"/></svg></button>
+</div>
+<div id="yuk"><h1>Toshkent yo‘llari</h1><p id="yukt" aria-live="polite">Yuklanmoqda</p><div id="yukq"><div id="yukf"></div></div></div>
+<div id="bosh" hidden>
+ <div><h1>Toshkent yo‘llari</h1><p>Siz Temurbek, nonvoyning haydovchisisiz. Skverdan teleminoragacha butun shahar ochiq.</p></div>
+ <div><div class="q"><button class="anor" id="start">O‘yinni boshlash</button><button class="past" id="yangi" hidden>Noldan boshlash</button></div>
+ <small>Piyoda: joystik, mushtcha urish yoki otish, nishon va cho‘kkalash tugmalari. Mashinada: rulni burang, o‘rtasi signal, o‘ngda gaz, tormoz va qo‘l tormozi. Uy belgisi garajni ochadi. Ekranni surib atrofga qarang. Kompyuterda: WASD, E minish, sichqoncha chapi yoki G otish, o‘ngi nishon, Q qurol, X cho‘kkalash, J garaj, L chiroq, H signal, R musiqa, T taksi, V kamera, M menyu.</small></div>
+</div>
+<div id="gar" hidden>
+ <div id="garK" aria-label="Mashinani aylantirish"></div>
+ <div id="garS"><h2>Garaj</h2><span id="garP"></span><button class="past" id="garX" aria-label="Garajni yopish">✕</button></div>
+ <div id="garCh"><div id="garT"></div><div id="garL"></div><div id="garU"></div></div>
+ <div id="garO"><div id="garR"></div><div id="garB"></div></div>
+ <div id="garC"></div><div id="garH" hidden aria-live="polite"></div>
+</div>
+<div id="qiz" aria-hidden="true"></div><div id="qora" aria-hidden="true"></div>
+<div class="oyna" id="oyna" hidden><div id="ich"></div></div>
+</div>
+
+<script src="sozlama.js"></script>
+<script src="js/0-asos.js"></script>
+<script src="js/1-shader.js"></script>
+<script src="js/2-dvigatel.js"></script>
+<script src="js/8-chizish.js"></script>
+<script src="js/3-shahar.js"></script>
+<script src="js/3b-toshkent.js"></script>
+<script src="js/3e-haqiqiy.js"></script>
+<script src="js/3c-yurish.js"></script>
+<script src="js/3d-joylar.js"></script>
+<script src="js/4-mashina.js"></script>
+<script src="js/4d-binolar.js"></script>
+<script src="js/4c-fizika.js"></script>
+<script src="js/4b-uchish.js"></script>
+<script src="js/4e-texnika.js"></script>
+<script src="js/5-odam.js"></script>
+<script src="js/6-oyin.js"></script>
+<script src="js/6b-minish.js"></script>
+<script src="js/6c-qurol.js"></script>
+<script src="js/6d-militsiya.js"></script>
+<script src="js/6g-nuqta.js"></script>
+<script src="js/6h-uchqurol.js"></script>
+<script src="js/6e-garaj.js"></script>
+<script src="js/6f-yuklama.js"></script>
+<script src="js/7-ovoz.js"></script>
+<script src="js/7b-musiqa.js"></script>
+<script src="js/9-hud.js"></script>
+<script src="js/10-sikl.js"></script>
+</body></html>

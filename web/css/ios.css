@@ -1,0 +1,7 @@
+/* iPhone: kamera o'yig'i va pastki chiziq ostiga tugma tushmaydi */
+body,button{font-family:-apple-system,system-ui,sans-serif}
+h1,h2,.big,#pul,#xabar,#tez{font-family:ui-rounded,-apple-system,system-ui,sans-serif;letter-spacing:-.01em}
+#hud{left:calc(env(safe-area-inset-left)*.85);right:calc(env(safe-area-inset-right)*.85);bottom:calc(env(safe-area-inset-bottom)*.35)}
+#hud::before{left:calc(env(safe-area-inset-left)*-.85)}
+.oyna{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+#garCh{left:max(14px,env(safe-area-inset-left))!important}#garO{right:max(14px,env(safe-area-inset-right))!important}

@@ -1,0 +1,81 @@
+# Mac'siz yig'ish: GitHub'ning o'zidagi macOS kompyuteri ilovani yig'adi.
+#  1) "imzosiz" - har kimda ishlaydi: imzolanmagan .ipa fayl beradi (Sideloadly yoki AltStore bilan o'z iPhone'ingizga qo'yiladi)
+#  2) "testflight" - Apple Developer hisobi bo'lsa: ilovani imzolab, TestFlight'ga yuboradi
+name: iOS
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'hujjatlar/**']
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: TestFlight'ga ham yuborilsinmi (Apple Developer hisobi va 4 ta maxfiy kalit kerak)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  imzosiz:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode versiyasi
+        run: xcodebuild -version
+      - name: Yig'ish
+        run: |
+          set -o pipefail
+          xcodebuild -project ToshkentShahri.xcodeproj -scheme ToshkentShahri -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath qurish \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: .ipa faylga o'rash
+        run: |
+          mkdir Payload
+          cp -R qurish/Build/Products/Release-iphoneos/ToshkentShahri.app Payload/
+          zip -qry ToshkentShahri-imzosiz.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ToshkentShahri-imzosiz
+          path: ToshkentShahri-imzosiz.ipa
+          if-no-files-found: error
+  testflight:
+    if: ${{ inputs.testflight }}
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      JAMOA: ${{ secrets.APPLE_TEAM_ID }}
+      KALIT_ID: ${{ secrets.ASC_KEY_ID }}
+      BERUVCHI: ${{ secrets.ASC_ISSUER_ID }}
+      PAKET: ${{ vars.BUNDLE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: App Store Connect kaliti
+        env:
+          KALIT: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/kalit"
+          printf '%s' "$KALIT" > "$RUNNER_TEMP/kalit/AuthKey.p8"
+      - name: Arxivlash va yuborish
+        run: |
+          set -o pipefail
+          IMZO=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/kalit/AuthKey.p8" -authenticationKeyID "$KALIT_ID" -authenticationKeyIssuerID "$BERUVCHI")
+          xcodebuild -project ToshkentShahri.xcodeproj -scheme ToshkentShahri -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath arxiv.xcarchive "${IMZO[@]}" \
+            DEVELOPMENT_TEAM="$JAMOA" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            ${PAKET:+PRODUCT_BUNDLE_IDENTIFIER="$PAKET"} archive
+          cat > yuborish.plist <<PL
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$JAMOA</string>
+          </dict></plist>
+          PL
+          xcodebuild -exportArchive -archivePath arxiv.xcarchive -exportPath chiqish -exportOptionsPlist yuborish.plist "${IMZO[@]}"
+      - name: Kalitni o'chirish
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/kalit"

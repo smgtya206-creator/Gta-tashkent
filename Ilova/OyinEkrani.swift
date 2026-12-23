@@ -71,7 +71,11 @@ final class OyinEkrani: UIViewController, WKNavigationDelegate, WKUIDelegate {
         let js = """
         (() => { try {
           const X = window.__X || [], y = document.getElementById('yukt')?.textContent;
-          if (!window.__tayyor) return JSON.stringify({ tayyor: 0, y, X: X.slice(0, 4) });
+          if (!window.__tayyor) {
+            const d = document.createElement('canvas').getContext('webgl2'), f = d?.getExtension('WEBGL_debug_renderer_info'); let oddiy = 'yoq';
+            if (d) { const h = d.createShader(d.VERTEX_SHADER); d.shaderSource(h, '#version 300 es\\nvoid main(){gl_Position=vec4(0.);}'); d.compileShader(h); oddiy = d.getShaderParameter(h, d.COMPILE_STATUS) + '/' + d.isContextLost() }
+            return JSON.stringify({ tayyor: 0, s: Math.round(performance.now() / 1000), y, uzildi: gl.isContextLost(), kod: gl.getError(), karta: d && d.getParameter(f ? f.UNMASKED_RENDERER_WEBGL : d.RENDERER), oddiy, qayta: sessionStorage.getItem('toshkent_gr'), X: X.slice(0, 3) });
+          }
           window.__q = (window.__q || 0) + 1;
           if (__q == 1) { document.getElementById('start').click(); return 'boshlash bosildi' }
           if (__q == 3) { const u = UCH.find(v => v.t == 'mh6'), p = joyC(u, u.T.yol[0][0] + 1, u.T.yol[0][2]); kochir(p[0], p[1], 0) }

@@ -40,7 +40,7 @@ jobs:
           SIMCTL_CHILD_SINOV=1 xcrun simctl launch --stdout="$PWD/jurnal.txt" --stderr="$PWD/xato.txt" "$ID" "$P"; echo "ochish: $?"
           for k in $(seq 1 40); do sleep 10; grep -q '"minildi":"mh6"' jurnal.txt && break; done
           sleep 15
-          echo "== jurnal"; grep SINOV jurnal.txt | tail -60
+          echo "== jurnal"; grep SINOV jurnal.txt | awk '{k=$0; sub(/^SINOV [0-9]+ /,"",k); gsub(/"s":[0-9]+,/,"",k); if(k!=o) print; o=k}' | tail -40
           echo "== xato"; tail -30 xato.txt
           echo "== jarayon"; xcrun simctl spawn "$ID" launchctl list | grep -i toshkent
           echo "== qulash"; ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -5

@@ -1,0 +1,44 @@
+# Ilovani iPhone simulyatorida ochib, o'yin yuklanishi va xatosiz ishlashini tekshiradi
+name: Simulyator sinovi
+on:
+  push:
+    branches: [main]
+    paths: ['Ilova/**', '.github/workflows/sinov.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sinov:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Eng yangi Xcode'ni tanlash
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+      - name: Simulyator uchun yig'ish
+        run: |
+          set -o pipefail
+          xcodebuild -project ToshkentShahri.xcodeproj -scheme ToshkentShahri -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath qurish \
+            CODE_SIGNING_ALLOWED=NO build | grep -E "error:|warning: .*Ilova|BUILD" 
+      - name: Ochish va kuzatish
+        run: |
+          xcrun simctl list devices available | grep -E "^--|iPhone" | tail -30
+          ID=$(xcrun simctl list devices available | grep -E "iPhone" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -2
+          xcrun simctl install "$ID" qurish/Build/Products/Debug-iphonesimulator/ToshkentShahri.app
+          P=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' qurish/Build/Products/Debug-iphonesimulator/ToshkentShahri.app/Info.plist)
+          SIMCTL_CHILD_SINOV=1 xcrun simctl launch --console-pty "$ID" "$P" > jurnal.txt 2>&1 &
+          sleep 330
+          xcrun simctl io "$ID" screenshot ekran.png || true
+          grep SINOV jurnal.txt | tail -45 || (echo "SINOV yozuvi yo'q"; tail -40 jurnal.txt)
+          grep -q '"play":true' jurnal.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulyator-rasmi
+          path: ekran.png
+          if-no-files-found: ignore

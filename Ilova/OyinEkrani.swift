@@ -28,6 +28,9 @@ final class OyinEkrani: UIViewController, WKNavigationDelegate, WKUIDelegate {
         sozlama.mediaTypesRequiringUserActionForPlayback = []
         let boshqaruv = WKUserContentController()
         boshqaruv.addUserScript(WKUserScript(source: xotira.skript(), injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        #if DEBUG
+        boshqaruv.addUserScript(WKUserScript(source: "window.__X=[];addEventListener('error',e=>__X.push(String(e.message||(e.target&&(e.target.src||e.target.href))||e.type)),true);addEventListener('unhandledrejection',e=>__X.push('rad: '+e.reason))", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        #endif
         boshqaruv.add(ZaifQabul(xotira), name: Xotira.nom)
         boshqaruv.add(ZaifQabul(titroq), name: Titroq.nom)
         sozlama.userContentController = boshqaruv
@@ -48,6 +51,9 @@ final class OyinEkrani: UIViewController, WKNavigationDelegate, WKUIDelegate {
         #endif
         view.addSubview(veb)
         och()
+        #if DEBUG
+        sinov()
+        #endif
 
         let markaz = NotificationCenter.default
         markaz.addObserver(self, selector: #selector(faol), name: UIApplication.didBecomeActiveNotification, object: nil)
@@ -57,6 +63,37 @@ final class OyinEkrani: UIViewController, WKNavigationDelegate, WKUIDelegate {
     private func och() {
         if let manzil = URL(string: "\(IchkiFayllar.sxema)://oyin/index.html") { veb.load(URLRequest(url: manzil)) }
     }
+
+    #if DEBUG
+    /// Simulyatordagi avtomatik sinov: SINOV muhit o'zgaruvchisi bilan ochilganda o'yin holatini jurnalga yozadi.
+    private func sinov() {
+        guard ProcessInfo.processInfo.environment["SINOV"] != nil else { return }
+        let js = """
+        (() => { try {
+          const X = window.__X || [], y = document.getElementById('yukt')?.textContent;
+          if (!window.__tayyor) return JSON.stringify({ tayyor: 0, y, X: X.slice(0, 4) });
+          window.__q = (window.__q || 0) + 1;
+          if (__q == 1) { document.getElementById('start').click(); return 'boshlash bosildi' }
+          if (__q == 3) { const u = UCH.find(v => v.t == 'mh6'), p = joyC(u, u.T.yol[0][0] + 1, u.T.yol[0][2]); kochir(p[0], p[1], 0) }
+          if (__q == 8 && engU()) { window.__tez = 1; minish() }
+          render(); const b = new Uint8Array(4 * 64), S = []; for (let k = 1; k < 8; k++) { gl.readPixels(0, Math.floor(cv.height * k / 8), 64, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); S.push(b[128]) }
+          return JSON.stringify({ q: __q, play, pause, fps: Math.round(fps), tz: +tz.toFixed(2), ekran: [innerWidth, innerHeight, devicePixelRatio], chet: document.getElementById('hud').offsetLeft, rang: S, gl: gl.getError(), mash: GARAJ.filter(n => T[n].m).length, uch: UCH.filter(v => v.T.bor).length, minildi: pl.uch?.t || null, xot: Object.keys(localStorage), X: X.slice(0, 5) });
+        } catch (e) { return 'xato ' + e } })()
+        """
+        var n = 0
+        Timer.scheduledTimer(withTimeInterval: 6, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                n += 1
+                let k = n
+                self?.veb.evaluateJavaScript(js) { javob, xato in
+                    let nusxa = (UserDefaults.standard.dictionary(forKey: "oyin.localStorage") ?? [:]).keys.sorted()
+                    print("SINOV \(k) \(javob ?? xato?.localizedDescription ?? "bo'sh") nusxa=\(nusxa)")
+                    fflush(stdout)
+                }
+            }
+        }
+    }
+    #endif
 
     @objc private func faol() { UIApplication.shared.isIdleTimerDisabled = true }
     @objc private func nofaol() { UIApplication.shared.isIdleTimerDisabled = false }

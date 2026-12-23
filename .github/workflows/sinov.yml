@@ -9,8 +9,12 @@ permissions:
   contents: read
 jobs:
   sinov:
-    runs-on: macos-15-intel
-    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        kompyuter: [macos-15-intel, macos-latest]
+    runs-on: ${{ matrix.kompyuter }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Eng yangi Xcode'ni tanlash
@@ -26,19 +30,26 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build | grep -E "error:|warning: .*Ilova|BUILD" 
       - name: Ochish va kuzatish
         run: |
-          xcrun simctl list devices available | grep -E "^--|iPhone" | tail -30
-          ID=$(xcrun simctl list devices available | grep -E "iPhone" | tail -1 | grep -oE "[0-9A-F-]{36}")
-          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -2
-          xcrun simctl install "$ID" qurish/Build/Products/Debug-iphonesimulator/ToshkentShahri.app
-          P=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' qurish/Build/Products/Debug-iphonesimulator/ToshkentShahri.app/Info.plist)
-          SIMCTL_CHILD_SINOV=1 xcrun simctl launch --console-pty "$ID" "$P" > jurnal.txt 2>&1 &
-          sleep 330
-          xcrun simctl io "$ID" screenshot ekran.png || true
-          grep SINOV jurnal.txt | tail -45 || (echo "SINOV yozuvi yo'q"; tail -40 jurnal.txt)
+          set +e
+          APP=$PWD/qurish/Build/Products/Debug-iphonesimulator/ToshkentShahri.app
+          P=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
+          ID=$(xcrun simctl list devices available | grep -E "iPhone 1[67] Pro \(" | tail -1 | grep -oE "[0-9A-F]{8}-[0-9A-F-]{27}")
+          xcrun simctl list devices | grep "$ID"
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -1
+          xcrun simctl install "$ID" "$APP"; echo "o'rnatish: $?"
+          SIMCTL_CHILD_SINOV=1 xcrun simctl launch --stdout="$PWD/jurnal.txt" --stderr="$PWD/xato.txt" "$ID" "$P"; echo "ochish: $?"
+          for k in $(seq 1 40); do sleep 10; grep -q '"minildi":"mh6"' jurnal.txt && break; done
+          sleep 15
+          echo "== jurnal"; grep SINOV jurnal.txt | tail -60
+          echo "== xato"; tail -30 xato.txt
+          echo "== jarayon"; xcrun simctl spawn "$ID" launchctl list | grep -i toshkent
+          echo "== qulash"; ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -5
+          F=$(ls -t ~/Library/Logs/DiagnosticReports/*oshkent* 2>/dev/null | head -1); [ -n "$F" ] && head -c 6000 "$F"
+          xcrun simctl io "$ID" screenshot ekran.png; ls -la ekran.png
           grep -q '"play":true' jurnal.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: simulyator-rasmi
+          name: simulyator-rasmi-${{ matrix.kompyuter }}
           path: ekran.png
           if-no-files-found: ignore
